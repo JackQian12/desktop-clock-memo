@@ -1,0 +1,55 @@
+{
+  "name": "desktop-clock",
+  "version": "1.0.0",
+  "description": "A simple desktop clock using Electron",
+  "main": "main.js",
+  "scripts": {
+    "start": "electron .",
+    "build": "electron-builder",
+    "build-win": "electron-builder --win",
+    "build-mac": "electron-builder --mac --publish never",
+    "build-all": "electron-builder -mw --publish never",
+    "build-all-cross": "electron-builder -mw"
+  },
+  "devDependencies": {
+    "electron": "^13.0.0",
+    "electron-builder": "^23.6.0"
+  },
+  "build": {
+    "appId": "com.desktopkit.clock",
+    "productName": "Desktop Clock",
+    "files": [
+      "main.js",
+      "renderer.js",
+      "index.html"
+    ],
+    "win": {
+      "target": [
+        {
+          "target": "nsis",
+          "arch": [
+            "x64"
+          ]
+        },
+        {
+          "target": "portable",
+          "arch": [
+            "x64"
+          ]
+        }
+      ]
+    },
+    "nsis": {
+      "oneClick": false,
+      "allowToChangeInstallationDirectory": true
+    },
+    "mac": {
+      "target": [
+        "dmg",
+        "zip"
+      ]
+    }
+  },
+  "author": "Your Name",
+  "license": "MIT"
+}
