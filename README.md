@@ -403,7 +403,7 @@ MIT License - 自由使用和修改
 ---
 
 **最后更新**: 2025-12-15  
-**维护者**: Desktop Clock Team
+**维护者**: Jack.Qian
 
 ---
 
