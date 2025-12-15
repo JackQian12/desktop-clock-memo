@@ -18,54 +18,131 @@
       display: flex;
       justify-content: center;
       align-items: center;
-      background: radial-gradient(ellipse at center, rgba(255,107,107,0.1) 0%, rgba(52,73,94,0.3) 100%);
+      background: transparent;
       font-family: 'Inter', 'Poppins', -apple-system, BlinkMacSystemFont, sans-serif;
       user-select: none;
       -webkit-app-region: drag;
       overflow: hidden;
       cursor: move;
+      margin: 0;
+      padding: 0;
     }
 
     .clock-container {
       position: relative;
-      width: 100%;
-      height: 100%;
+      width: 638px;
+      height: 202px;
       display: flex;
       flex-direction: column;
       justify-content: center;
       align-items: center;
-      background: rgba(20, 20, 40, 0.7);
-      border-radius: 30px;
-      backdrop-filter: blur(10px);
+      background: rgba(20, 20, 40, 0.85);
+      border-radius: 24px;
+      backdrop-filter: blur(20px);
       box-shadow: 
-        0 8px 32px rgba(0, 0, 0, 0.3),
+        0 8px 32px rgba(0, 0, 0, 0.4),
         inset 0 1px 0 rgba(255, 255, 255, 0.1),
-        0 0 50px rgba(100, 200, 255, 0.2);
+        0 0 50px rgba(100, 200, 255, 0.15);
       border: 1px solid rgba(255, 255, 255, 0.1);
       padding: 0;
-      animation: float 6s ease-in-out infinite;
       overflow: hidden;
+      pointer-events: none;
+      transition: all 0.3s ease;
     }
 
-    @keyframes float {
-      0%, 100% { transform: translateY(0px); }
-      50% { transform: translateY(-8px); }
+    .clock-container > * {
+      pointer-events: auto;
     }
 
     .time-display {
+      display: flex;
+      gap: 8px;
+      align-items: center;
+      justify-content: center;
+      margin: 0;
+    }
+
+    .flip-container {
+      perspective: 1000px;
+      display: inline-block;
+    }
+
+    .flip-digit {
+      position: relative;
+      width: 70px;
+      height: 100px;
+      font-size: 80px;
+      font-weight: 600;
+      font-family: 'Poppins', monospace;
+      display: inline-block;
+    }
+
+    .flip-card {
+      position: relative;
+      width: 100%;
+      height: 100%;
+      transform-style: preserve-3d;
+      transition: transform 0.6s cubic-bezier(0.4, 0.0, 0.2, 1);
+    }
+
+    .flip-card.flipping {
+      animation: flip 0.6s cubic-bezier(0.4, 0.0, 0.2, 1);
+    }
+
+    @keyframes flip {
+      0% { transform: rotateX(0deg); }
+      100% { transform: rotateX(-180deg); }
+    }
+
+    .flip-card-face {
+      position: absolute;
+      width: 100%;
+      height: 100%;
+      backface-visibility: hidden;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      background: linear-gradient(180deg, #2d3748 0%, #1a202c 50%, #2d3748 100%);
+      border-radius: 8px;
+      box-shadow: 
+        0 2px 10px rgba(0, 0, 0, 0.5),
+        inset 0 1px 0 rgba(255, 255, 255, 0.1);
+      border: 1px solid rgba(255, 255, 255, 0.1);
+    }
+
+    .flip-card-face::before {
+      content: '';
+      position: absolute;
+      top: 50%;
+      left: 0;
+      right: 0;
+      height: 1px;
+      background: rgba(0, 0, 0, 0.3);
+      z-index: 10;
+    }
+
+    .flip-card-front {
+      color: #fff;
+      text-shadow: 0 2px 4px rgba(0, 0, 0, 0.5);
+    }
+
+    .flip-card-back {
+      color: #fff;
+      text-shadow: 0 2px 4px rgba(0, 0, 0, 0.5);
+      transform: rotateX(180deg);
+    }
+
+    .flip-separator {
       font-size: 80px;
       font-weight: 300;
-      letter-spacing: 3px;
-      background: linear-gradient(135deg, #667eea 0%, #764ba2 50%, #f093fb 100%);
-      -webkit-background-clip: text;
-      -webkit-text-fill-color: transparent;
-      background-clip: text;
-      text-shadow: 0 0 30px rgba(102, 126, 234, 0.3);
-      font-variant-numeric: tabular-nums;
-      margin: 0;
-      animation: glow 2s ease-in-out infinite;
-      font-family: 'Poppins', monospace;
-      line-height: 1;
+      color: rgba(255, 255, 255, 0.6);
+      margin: 0 4px;
+      animation: blink 2s ease-in-out infinite;
+    }
+
+    @keyframes blink {
+      0%, 49%, 100% { opacity: 1; }
+      50%, 99% { opacity: 0.3; }
     }
 
     @keyframes glow {
@@ -84,6 +161,8 @@
       border-radius: 6px;
       margin-top: 12px;
       margin-bottom: 2px;
+      -webkit-app-region: no-drag;
+      cursor: pointer;
     }
 
     .date-display:hover {
@@ -123,7 +202,7 @@
       -webkit-app-region: no-drag;
       cursor: default;
       opacity: 0;
-      transition: opacity 0.3s ease;
+      transition: opacity 0.5s cubic-bezier(0.4, 0.0, 0.2, 1);
     }
 
     .modal.active {
@@ -139,135 +218,356 @@
       border: 1px solid rgba(255, 255, 255, 0.15);
       backdrop-filter: blur(20px);
       padding: 0;
-      animation: slideUp 0.3s ease;
+      animation: slideUp 0.5s cubic-bezier(0.4, 0.0, 0.2, 1);
     }
 
     @keyframes slideUp {
       from {
         opacity: 0;
-        transform: translateY(20px);
+        transform: translateY(20px) scale(0.95);
       }
       to {
         opacity: 1;
+        transform: translateY(0) scale(1);
+      }
+    }
         transform: translateY(0);
       }
     }
 
     .modal-header {
       display: flex;
+      flex-direction: row;
       justify-content: space-between;
       align-items: center;
-      padding: 12px 15px;
-      border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+      padding: 16px 20px;
+      border-bottom: 1px solid rgba(255, 255, 255, 0.08);
       position: relative;
+      gap: 16px;
+      min-height: 56px;
     }
 
     .modal-header h2 {
-      font-size: 14px;
+      font-size: 16px;
       color: rgba(255, 255, 255, 0.9);
       flex: 1;
       text-align: center;
       font-weight: 500;
+      letter-spacing: 0.5px;
+      margin: 0;
     }
 
-    .close-btn {
-      background: none;
-      border: none;
-      color: rgba(255, 255, 255, 0.6);
-      font-size: 20px;
-      cursor: pointer;
-      transition: color 0.2s;
-      -webkit-app-region: no-drag;
+    .header-left {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-shrink: 0;
     }
 
-    .close-btn:hover {
-      color: rgba(255, 255, 255, 0.9);
-    }
-
-    /* 日历样式 */
-    .calendar-modal {
-      width: 420px;
+    .header-right {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-shrink: 0;
     }
 
     .nav-btn {
-      background: linear-gradient(135deg, #667eea, #764ba2);
-      border: none;
-      color: white;
-      width: 35px;
-      height: 35px;
-      border-radius: 8px;
-      font-size: 18px;
+      background: rgba(255, 255, 255, 0.05);
+      border: 1px solid rgba(255, 255, 255, 0.1);
+      color: rgba(255, 255, 255, 0.7);
+      width: 26px;
+      height: 26px;
+      border-radius: 6px;
+      font-size: 13px;
       cursor: pointer;
-      transition: all 0.3s;
+      transition: all 0.2s;
       -webkit-app-region: no-drag;
-    }
-
-    .nav-btn:hover {
-      box-shadow: 0 0 15px rgba(102, 126, 234, 0.5);
-      transform: scale(1.05);
-    }
-
-    .calendar-grid {
-      padding: 20px;
-      display: grid;
-      grid-template-columns: repeat(7, 1fr);
-      gap: 8px;
-    }
-
-    .weekday-header {
-      text-align: center;
-      color: rgba(255, 255, 255, 0.5);
-      font-size: 12px;
-      font-weight: 600;
-      text-transform: uppercase;
-      margin-bottom: 5px;
-    }
-
-    .calendar-day {
-      aspect-ratio: 1;
       display: flex;
       align-items: center;
       justify-content: center;
-      border-radius: 8px;
-      color: rgba(255, 255, 255, 0.7);
-      cursor: pointer;
+      padding: 0;
+      flex-shrink: 0;
+    }
+
+    .nav-btn:hover {
+      background: rgba(102, 126, 234, 0.2);
+      border-color: rgba(102, 126, 234, 0.4);
+      color: rgba(255, 255, 255, 0.95);
+      transform: scale(1.08);
+    }
+
+    .export-btn {
+      background: rgba(56, 239, 125, 0.1);
+      border: 1px solid rgba(56, 239, 125, 0.2);
+      color: #38ef7d;
+      width: 26px;
+      height: 26px;
+      border-radius: 6px;
       font-size: 13px;
+      cursor: pointer;
       transition: all 0.2s;
-      background: rgba(100, 150, 200, 0.1);
-      border: 1px solid rgba(255, 255, 255, 0.05);
+      -webkit-app-region: no-drag;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 0;
+      flex-shrink: 0;
+    }
+
+    .export-btn:hover {
+      background: rgba(56, 239, 125, 0.2);
+      border-color: rgba(56, 239, 125, 0.4);
+      transform: scale(1.08);
+    }
+
+    .close-btn {
+      background: rgba(255, 59, 48, 0.1);
+      border: 1px solid rgba(255, 59, 48, 0.2);
+      color: rgba(255, 59, 48, 0.8);
+      width: 26px;
+      height: 26px;
+      border-radius: 6px;
+      font-size: 16px;
+      cursor: pointer;
+      transition: all 0.2s;
+      -webkit-app-region: no-drag;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 0;
+      line-height: 1;
+      flex-shrink: 0;
+    }
+
+    .close-btn:hover {
+      background: rgba(255, 59, 48, 0.2);
+      border-color: rgba(255, 59, 48, 0.4);
+      color: rgba(255, 59, 48, 1);
+      transform: scale(1.08);
+    }
+
+    /* 时间轴样式 */
+    .calendar-modal {
+      width: 750px;
+      max-height: 80vh;
+    }
+
+    .timeline-container {
+      padding: 20px;
+      max-height: 500px;
+      overflow-y: auto;
+      overflow-x: hidden;
+    }
+
+    .timeline-container::-webkit-scrollbar {
+      width: 8px;
+    }
+
+    .timeline-container::-webkit-scrollbar-track {
+      background: rgba(255, 255, 255, 0.05);
+      border-radius: 4px;
+    }
+
+    .timeline-container::-webkit-scrollbar-thumb {
+      background: rgba(102, 126, 234, 0.5);
+      border-radius: 4px;
+    }
+
+    .timeline-item {
+      display: flex;
+      margin-bottom: 20px;
+      position: relative;
+      animation: slideIn 0.3s ease-out;
+    }
+
+    @keyframes slideIn {
+      from {
+        opacity: 0;
+        transform: translateX(-20px);
+      }
+      to {
+        opacity: 1;
+        transform: translateX(0);
+      }
+    }
+
+    .timeline-date {
+      width: 120px;
+      flex-shrink: 0;
+      padding-right: 20px;
+      text-align: right;
       position: relative;
     }
 
-    .calendar-day:hover:not(.other-month) {
-      background: linear-gradient(135deg, rgba(102, 126, 234, 0.3), rgba(118, 75, 162, 0.3));
-      box-shadow: 0 0 15px rgba(102, 126, 234, 0.3);
-      transform: scale(1.05);
-    }
-
-    .calendar-day.other-month {
-      color: rgba(255, 255, 255, 0.2);
-    }
-
-    .calendar-day.today {
+    .timeline-date::after {
+      content: '';
+      position: absolute;
+      right: -4px;
+      top: 8px;
+      width: 8px;
+      height: 8px;
       background: linear-gradient(135deg, #667eea, #764ba2);
-      color: white;
+      border-radius: 50%;
+      box-shadow: 0 0 10px rgba(102, 126, 234, 0.6);
+    }
+
+    .timeline-date.today::after {
+      width: 12px;
+      height: 12px;
+      right: -6px;
+      top: 6px;
+      animation: pulse 2s ease-in-out infinite;
+    }
+
+    @keyframes pulse {
+      0%, 100% {
+        box-shadow: 0 0 10px rgba(102, 126, 234, 0.6);
+      }
+      50% {
+        box-shadow: 0 0 20px rgba(102, 126, 234, 1);
+      }
+    }
+
+    .date-text {
+      color: rgba(255, 255, 255, 0.7);
+      font-size: 14px;
+      font-weight: 500;
+      margin-bottom: 2px;
+    }
+
+    .date-day {
+      color: rgba(255, 255, 255, 0.4);
+      font-size: 11px;
+      text-transform: uppercase;
+    }
+
+    .date-text.today {
+      color: #667eea;
       font-weight: 600;
     }
 
-    .calendar-day.has-note::after {
-      content: '●';
+    .timeline-line {
+      width: 2px;
+      background: linear-gradient(to bottom, 
+        rgba(102, 126, 234, 0.3), 
+        rgba(118, 75, 162, 0.3));
       position: absolute;
-      bottom: 2px;
-      font-size: 8px;
-      color: #f093fb;
+      left: 116px;
+      top: 0;
+      bottom: -20px;
+    }
+
+    .timeline-content {
+      flex: 1;
+      padding-left: 20px;
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      align-items: flex-start;
+    }
+
+    .sticker {
+      background: linear-gradient(135deg, #fff9c4 0%, #fff59d 100%);
+      border-radius: 8px;
+      padding: 12px;
+      min-width: 150px;
+      max-width: 200px;
+      box-shadow: 0 4px 12px rgba(0, 0, 0, 0.3);
+      cursor: pointer;
+      transition: all 0.3s;
+      position: relative;
+      transform: rotate(-1deg);
+      -webkit-app-region: no-drag;
+    }
+
+    .sticker:nth-child(2n) {
+      transform: rotate(1deg);
+      background: linear-gradient(135deg, #f8bbd0 0%, #f48fb1 100%);
+    }
+
+    .sticker:nth-child(3n) {
+      transform: rotate(-2deg);
+      background: linear-gradient(135deg, #b2dfdb 0%, #80cbc4 100%);
+    }
+
+    .sticker:nth-child(4n) {
+      transform: rotate(2deg);
+      background: linear-gradient(135deg, #d1c4e9 0%, #b39ddb 100%);
+    }
+
+    .sticker:hover {
+      transform: rotate(0deg) scale(1.05);
+      box-shadow: 0 6px 20px rgba(0, 0, 0, 0.4);
+      z-index: 10;
+    }
+
+    .sticker-mood {
+      font-size: 24px;
+      margin-bottom: 6px;
+    }
+
+    .sticker-content {
+      color: #333;
+      font-size: 12px;
+      line-height: 1.4;
+      word-wrap: break-word;
+      max-height: 80px;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .add-sticker-btn {
+      background: rgba(102, 126, 234, 0.2);
+      border: 2px dashed rgba(102, 126, 234, 0.5);
+      border-radius: 8px;
+      padding: 12px;
+      min-width: 80px;
+      height: 80px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      transition: all 0.3s;
+      color: rgba(255, 255, 255, 0.5);
+      font-size: 32px;
+      -webkit-app-region: no-drag;
+    }
+
+    .add-sticker-btn:hover {
+      background: rgba(102, 126, 234, 0.3);
+      border-color: rgba(102, 126, 234, 0.8);
+      color: rgba(255, 255, 255, 0.8);
+      transform: scale(1.05);
     }
 
     /* Note styles */
     .note-modal {
-      width: 350px;
+      width: 380px;
+      max-width: 90%;
       display: flex;
       flex-direction: column;
       max-height: none;
+      background: transparent;
+      box-shadow: none;
+      border: none;
+      backdrop-filter: none;
+    }
+
+    .note-modal .mood-selector,
+    .note-modal .color-selector {
+      background: rgba(20, 20, 40, 0.95);
+      backdrop-filter: blur(20px);
+    }
+
+    .note-modal #noteContent {
+      background: rgba(20, 20, 40, 0.95);
+      backdrop-filter: blur(20px);
+    }
+
+    .note-modal .modal-footer {
+      background: rgba(20, 20, 40, 0.95);
+      border-radius: 0 0 16px 16px;
+      backdrop-filter: blur(20px);
     }
 
     .mood-selector {
@@ -275,6 +575,7 @@
       border-bottom: 1px solid rgba(255, 255, 255, 0.1);
       max-height: none;
       overflow: visible;
+      border-radius: 16px 16px 0 0;
     }
 
     .mood-selector label {
@@ -472,36 +773,142 @@
       font-size: 16px;
       margin-left: 5px;
     }
+
+    /* Color Selector */
+    .color-selector {
+      padding: 15px 20px;
+      border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+    }
+
+    .color-selector label {
+      display: block;
+      color: rgba(255, 255, 255, 0.6);
+      font-size: 13px;
+      margin-bottom: 8px;
+      text-transform: uppercase;
+      letter-spacing: 0.5px;
+    }
+
+    .color-buttons {
+      display: grid;
+      grid-template-columns: repeat(6, 1fr);
+      gap: 8px;
+    }
+
+    .color-btn {
+      width: 40px;
+      height: 40px;
+      border-radius: 8px;
+      border: 2px solid rgba(255, 255, 255, 0.2);
+      cursor: pointer;
+      transition: all 0.3s;
+      -webkit-app-region: no-drag;
+      position: relative;
+    }
+
+    .color-btn:hover {
+      transform: scale(1.1);
+      border-color: rgba(255, 255, 255, 0.6);
+    }
+
+    .color-btn.active {
+      border-color: #fff;
+      border-width: 3px;
+      box-shadow: 0 0 15px rgba(255, 255, 255, 0.5);
+    }
+
+    .color-btn.active::after {
+      content: '✓';
+      position: absolute;
+      top: 50%;
+      left: 50%;
+      transform: translate(-50%, -50%);
+      color: rgba(0, 0, 0, 0.6);
+      font-size: 20px;
+      font-weight: bold;
+    }
   </style>
 </head>
 <body>
   <div class="clock-container">
-    <div class="time-display" id="time">00:00:00</div>
+    <div class="time-display" id="time">
+      <div class="flip-container" id="hour1">
+        <div class="flip-digit">
+          <div class="flip-card">
+            <div class="flip-card-face flip-card-front">0</div>
+            <div class="flip-card-face flip-card-back">0</div>
+          </div>
+        </div>
+      </div>
+      <div class="flip-container" id="hour2">
+        <div class="flip-digit">
+          <div class="flip-card">
+            <div class="flip-card-face flip-card-front">0</div>
+            <div class="flip-card-face flip-card-back">0</div>
+          </div>
+        </div>
+      </div>
+      <span class="flip-separator">:</span>
+      <div class="flip-container" id="min1">
+        <div class="flip-digit">
+          <div class="flip-card">
+            <div class="flip-card-face flip-card-front">0</div>
+            <div class="flip-card-face flip-card-back">0</div>
+          </div>
+        </div>
+      </div>
+      <div class="flip-container" id="min2">
+        <div class="flip-digit">
+          <div class="flip-card">
+            <div class="flip-card-face flip-card-front">0</div>
+            <div class="flip-card-face flip-card-back">0</div>
+          </div>
+        </div>
+      </div>
+      <span class="flip-separator">:</span>
+      <div class="flip-container" id="sec1">
+        <div class="flip-digit">
+          <div class="flip-card">
+            <div class="flip-card-face flip-card-front">0</div>
+            <div class="flip-card-face flip-card-back">0</div>
+          </div>
+        </div>
+      </div>
+      <div class="flip-container" id="sec2">
+        <div class="flip-digit">
+          <div class="flip-card">
+            <div class="flip-card-face flip-card-front">0</div>
+            <div class="flip-card-face flip-card-back">0</div>
+          </div>
+        </div>
+      </div>
+    </div>
     <div class="decorative-line"></div>
     <div class="date-display" id="date" style="cursor: pointer;">2025-12-15</div>
-    <div class="day-display" id="day">周一</div>
+    <div class="day-display" id="day">Mon</div>
   </div>
 
-  <!-- Calendar Modal -->
+  <!-- Calendar Timeline Modal -->
   <div class="modal" id="calendarModal">
     <div class="modal-content calendar-modal">
       <div class="modal-header">
-        <button class="nav-btn" id="prevMonth">&lt;</button>
+        <div class="header-left">
+          <button class="export-btn" id="exportNotes" title="Export Notes">📥</button>
+          <button class="nav-btn" id="prevMonth" title="Previous Month">‹</button>
+        </div>
         <h2 id="monthYear">Dec 2025</h2>
-        <button class="nav-btn" id="nextMonth">&gt;</button>
-        <button class="close-btn" id="closeCalendar">&times;</button>
+        <div class="header-right">
+          <button class="nav-btn" id="nextMonth" title="Next Month">›</button>
+          <button class="close-btn" id="closeCalendar" title="Close">&times;</button>
+        </div>
       </div>
-      <div class="calendar-grid" id="calendarGrid"></div>
+      <div class="timeline-container" id="timelineContainer"></div>
     </div>
   </div>
 
-  <!-- Note Modal -->
+  <!-- Sticker Note Modal -->
   <div class="modal" id="noteModal">
     <div class="modal-content note-modal">
-      <div class="modal-header">
-        <h2 id="noteTitle">2025-12-15</h2>
-        <button class="close-btn" id="closeNote">&times;</button>
-      </div>
       <div class="mood-selector">
         <label>Mood:</label>
         <div class="mood-buttons">
@@ -515,6 +922,23 @@
           <button class="mood-btn" data-mood="😌" title="Calm">😌</button>
         </div>
         <div class="selected-mood">Selected: <span id="selectedMood">😊</span></div>
+      </div>
+      <div class="color-selector">
+        <label>Color:</label>
+        <div class="color-buttons">
+          <button class="color-btn" data-color="#fff9c4" style="background: linear-gradient(135deg, #fff9c4 0%, #fff59d 100%);"></button>
+          <button class="color-btn" data-color="#f8bbd0" style="background: linear-gradient(135deg, #f8bbd0 0%, #f48fb1 100%);"></button>
+          <button class="color-btn" data-color="#b2dfdb" style="background: linear-gradient(135deg, #b2dfdb 0%, #80cbc4 100%);"></button>
+          <button class="color-btn" data-color="#d1c4e9" style="background: linear-gradient(135deg, #d1c4e9 0%, #b39ddb 100%);"></button>
+          <button class="color-btn" data-color="#ffccbc" style="background: linear-gradient(135deg, #ffccbc 0%, #ffab91 100%);"></button>
+          <button class="color-btn" data-color="#c5e1a5" style="background: linear-gradient(135deg, #c5e1a5 0%, #aed581 100%);"></button>
+          <button class="color-btn" data-color="#ffe0b2" style="background: linear-gradient(135deg, #ffe0b2 0%, #ffcc80 100%);"></button>
+          <button class="color-btn" data-color="#f48fb1" style="background: linear-gradient(135deg, #f48fb1 0%, #ec407a 100%);"></button>
+          <button class="color-btn" data-color="#80deea" style="background: linear-gradient(135deg, #80deea 0%, #4dd0e1 100%);"></button>
+          <button class="color-btn" data-color="#ce93d8" style="background: linear-gradient(135deg, #ce93d8 0%, #ba68c8 100%);"></button>
+          <button class="color-btn" data-color="#a5d6a7" style="background: linear-gradient(135deg, #a5d6a7 0%, #81c784 100%);"></button>
+          <button class="color-btn" data-color="#90caf9" style="background: linear-gradient(135deg, #90caf9 0%, #64b5f6 100%);"></button>
+        </div>
       </div>
       <textarea id="noteContent" placeholder="Write your thoughts..."></textarea>
       <div class="modal-footer">

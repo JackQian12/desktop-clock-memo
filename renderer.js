@@ -3,8 +3,11 @@ const { ipcRenderer } = require('electron');
 const monthNames = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
 const dayNames = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'];
 let currentCalendarDate = new Date();
-let notes = {}; // Store notes: { 'YYYY-MM-DD': { content: string, mood: emoji } }
+let notes = {}; // Store notes: { 'YYYY-MM-DD': [{ id: string, content: string, mood: emoji, color: string }] }
 let currentMood = '😊'; // Default mood
+let currentColor = '#fff9c4'; // Default color (yellow)
+let currentEditingDate = null;
+let currentEditingNoteId = null;
 
 // =============== Initialization ===============
 document.addEventListener('DOMContentLoaded', () => {
@@ -51,15 +54,10 @@ function init() {
     nextBtn.addEventListener('click', nextMonth);
   }
   
-  // Note close events
-  const closeNoteBtn = document.getElementById('closeNote');
-  if (closeNoteBtn) {
-    closeNoteBtn.style.webkitAppRegion = 'no-drag';
-    closeNoteBtn.addEventListener('click', (e) => {
-      e.stopPropagation();
-      console.log('Close note button clicked');
-      closeNote();
-    });
+  const exportBtn = document.getElementById('exportNotes');
+  if (exportBtn) {
+    exportBtn.style.webkitAppRegion = 'no-drag';
+    exportBtn.addEventListener('click', exportNotes);
   }
   
   const saveNoteBtn = document.getElementById('saveNote');
@@ -82,6 +80,17 @@ function init() {
       e.stopPropagation();
       const mood = btn.dataset.mood;
       selectMood(mood);
+    });
+  });
+  
+  // Color buttons
+  const colorBtns = document.querySelectorAll('.color-btn');
+  colorBtns.forEach(btn => {
+    btn.style.webkitAppRegion = 'no-drag';
+    btn.addEventListener('click', (e) => {
+      e.stopPropagation();
+      const color = btn.dataset.color;
+      selectColor(color);
     });
   });
   
@@ -110,14 +119,57 @@ function init() {
 }
 
 // =============== Clock Update ===============
+// =============== Clock Functions ===============
+let previousTime = { h1: '0', h2: '0', m1: '0', m2: '0', s1: '0', s2: '0' };
+
+function flipDigit(containerId, newValue) {
+  const container = document.getElementById(containerId);
+  if (!container) return;
+  
+  const card = container.querySelector('.flip-card');
+  const front = container.querySelector('.flip-card-front');
+  const back = container.querySelector('.flip-card-back');
+  
+  if (!card || !front || !back) return;
+  
+  // Set the back face to the new value
+  back.textContent = newValue;
+  
+  // Add flipping class to trigger animation
+  card.classList.add('flipping');
+  
+  // After animation completes, update front face and remove class
+  setTimeout(() => {
+    front.textContent = newValue;
+    card.classList.remove('flipping');
+  }, 600);
+}
+
 function updateClock() {
   const now = new Date();
   
   const hours = now.getHours().toString().padStart(2, '0');
   const minutes = now.getMinutes().toString().padStart(2, '0');
   const seconds = now.getSeconds().toString().padStart(2, '0');
-  const timeElement = document.getElementById('time');
-  if (timeElement) timeElement.textContent = `${hours}:${minutes}:${seconds}`;
+  
+  const currentTime = {
+    h1: hours[0],
+    h2: hours[1],
+    m1: minutes[0],
+    m2: minutes[1],
+    s1: seconds[0],
+    s2: seconds[1]
+  };
+  
+  // Flip only changed digits
+  if (currentTime.h1 !== previousTime.h1) flipDigit('hour1', currentTime.h1);
+  if (currentTime.h2 !== previousTime.h2) flipDigit('hour2', currentTime.h2);
+  if (currentTime.m1 !== previousTime.m1) flipDigit('min1', currentTime.m1);
+  if (currentTime.m2 !== previousTime.m2) flipDigit('min2', currentTime.m2);
+  if (currentTime.s1 !== previousTime.s1) flipDigit('sec1', currentTime.s1);
+  if (currentTime.s2 !== previousTime.s2) flipDigit('sec2', currentTime.s2);
+  
+  previousTime = currentTime;
   
   const year = now.getFullYear();
   const month = (now.getMonth() + 1).toString().padStart(2, '0');
@@ -131,15 +183,23 @@ function updateClock() {
 }
 
 // =============== Calendar Functions ===============
+// =============== Calendar Functions ===============
 function openCalendar() {
   console.log('Opening calendar');
-  currentCalendarDate = new Date();
-  renderCalendar();
-  const modal = document.getElementById('calendarModal');
-  if (modal) {
-    modal.classList.add('active');
-    console.log('Calendar modal shown');
-  }
+  
+  // Start resizing window first
+  ipcRenderer.send('resize-window', { width: 939, height: 752, animate: true });
+  
+  // Small delay to let window start resizing, then show modal
+  setTimeout(() => {
+    currentCalendarDate = new Date();
+    renderTimeline();
+    const modal = document.getElementById('calendarModal');
+    if (modal) {
+      modal.classList.add('active');
+      console.log('Calendar modal shown');
+    }
+  }, 50);
 }
 
 function closeCalendar() {
@@ -152,19 +212,24 @@ function closeCalendar() {
   } else {
     console.error('Calendar modal not found');
   }
+  
+  // Wait for modal fade out animation (400ms) before resizing window
+  setTimeout(() => {
+    ipcRenderer.send('resize-window', { width: 638, height: 202, animate: true });
+  }, 500);
 }
 
 function prevMonth() {
   currentCalendarDate.setMonth(currentCalendarDate.getMonth() - 1);
-  renderCalendar();
+  renderTimeline();
 }
 
 function nextMonth() {
   currentCalendarDate.setMonth(currentCalendarDate.getMonth() + 1);
-  renderCalendar();
+  renderTimeline();
 }
 
-function renderCalendar() {
+function renderTimeline() {
   const year = currentCalendarDate.getFullYear();
   const month = currentCalendarDate.getMonth();
   
@@ -174,123 +239,184 @@ function renderCalendar() {
     monthYearElement.textContent = `${monthNames[month]} ${year}`;
   }
   
-  // Get first and last day of month
-  const firstDay = new Date(year, month, 1);
+  // Get days in month
   const lastDay = new Date(year, month + 1, 0);
-  const prevLastDay = new Date(year, month, 0);
+  const daysInMonth = lastDay.getDate();
   
-  const firstDayOfWeek = firstDay.getDay();
-  const lastDateOfMonth = lastDay.getDate();
-  const lastDateOfPrevMonth = prevLastDay.getDate();
-  
-  // Clear calendar
-  const calendarGrid = document.getElementById('calendarGrid');
-  if (!calendarGrid) {
-    console.error('Calendar grid not found');
+  const timelineContainer = document.getElementById('timelineContainer');
+  if (!timelineContainer) {
+    console.error('Timeline container not found');
     return;
   }
   
-  calendarGrid.innerHTML = '';
+  timelineContainer.innerHTML = '';
   
-  // Add weekday headers
-  const weekdayHeaders = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'];
-  const headerRow = document.createElement('div');
-  headerRow.style.display = 'contents';
-  weekdayHeaders.forEach(day => {
-    const header = document.createElement('div');
-    header.className = 'weekday-header';
-    header.textContent = day;
-    headerRow.appendChild(header);
-  });
-  calendarGrid.appendChild(headerRow);
-  
-  // Add previous month dates
-  for (let i = firstDayOfWeek - 1; i >= 0; i--) {
-    const day = document.createElement('div');
-    day.className = 'calendar-day other-month';
-    day.textContent = lastDateOfPrevMonth - i;
-    calendarGrid.appendChild(day);
-  }
-  
-  // Add current month dates
   const today = new Date();
-  for (let date = 1; date <= lastDateOfMonth; date++) {
-    const day = document.createElement('div');
-    day.className = 'calendar-day';
-    day.textContent = date;
-    
+  const isCurrentMonth = today.getFullYear() === year && today.getMonth() === month;
+  
+  // Render each day in reverse order (most recent first)
+  for (let date = daysInMonth; date >= 1; date--) {
+    const dateObj = new Date(year, month, date);
+    const dayOfWeek = dateObj.getDay();
     const dateStr = `${year}-${String(month + 1).padStart(2, '0')}-${String(date).padStart(2, '0')}`;
+    const isToday = isCurrentMonth && date === today.getDate();
     
-    // Mark today
-    if (date === today.getDate() && month === today.getMonth() && year === today.getFullYear()) {
-      day.classList.add('today');
+    // Create timeline item
+    const timelineItem = document.createElement('div');
+    timelineItem.className = 'timeline-item';
+    
+    // Date section
+    const timelineDateDiv = document.createElement('div');
+    timelineDateDiv.className = `timeline-date ${isToday ? 'today' : ''}`;
+    
+    const dateText = document.createElement('div');
+    dateText.className = `date-text ${isToday ? 'today' : ''}`;
+    dateText.textContent = `${month + 1}/${date}`;
+    
+    const dateDay = document.createElement('div');
+    dateDay.className = 'date-day';
+    dateDay.textContent = dayNames[dayOfWeek];
+    
+    timelineDateDiv.appendChild(dateText);
+    timelineDateDiv.appendChild(dateDay);
+    
+    // Timeline line
+    const timelineLine = document.createElement('div');
+    timelineLine.className = 'timeline-line';
+    
+    // Content section with stickers
+    const timelineContent = document.createElement('div');
+    timelineContent.className = 'timeline-content';
+    
+    // Add existing stickers for this date
+    const dateNotes = notes[dateStr] || [];
+    if (Array.isArray(dateNotes)) {
+      dateNotes.forEach((note) => {
+        const sticker = createStickerElement(note, dateStr);
+        timelineContent.appendChild(sticker);
+      });
+    } else if (dateNotes.content) {
+      // Migrate old format to new format
+      const oldNote = { id: Date.now().toString(), content: dateNotes.content, mood: dateNotes.mood || '😊' };
+      notes[dateStr] = [oldNote];
+      const sticker = createStickerElement(oldNote, dateStr);
+      timelineContent.appendChild(sticker);
+      saveNotes();
     }
     
-    // Display mood for dates with notes
-    if (notes[dateStr]) {
-      const noteData = notes[dateStr];
-      const mood = typeof noteData === 'object' ? noteData.mood : '📝';
-      day.innerHTML = `<div style="position: relative; width: 100%; height: 100%; display: flex; align-items: center; justify-content: center;"><span style="font-size: 18px;">${mood}</span></div>`;
-      day.classList.add('has-note');
-    }
-    
-    day.style.cursor = 'pointer';
-    day.style.webkitAppRegion = 'no-drag';
-    day.addEventListener('click', (e) => {
+    // Add "Add Sticker" button
+    const addBtn = document.createElement('div');
+    addBtn.className = 'add-sticker-btn';
+    addBtn.textContent = '+';
+    addBtn.style.webkitAppRegion = 'no-drag';
+    addBtn.addEventListener('click', (e) => {
       e.stopPropagation();
       openNote(dateStr);
     });
+    timelineContent.appendChild(addBtn);
     
-    calendarGrid.appendChild(day);
-  }
-  
-  // Add next month dates
-  const totalCells = calendarGrid.children.length - 7; // Minus header row
-  const remainingCells = 42 - totalCells; // 6 rows * 7 columns
-  for (let i = 1; i <= remainingCells; i++) {
-    const day = document.createElement('div');
-    day.className = 'calendar-day other-month';
-    day.textContent = i;
-    calendarGrid.appendChild(day);
+    timelineItem.appendChild(timelineDateDiv);
+    timelineItem.appendChild(timelineLine);
+    timelineItem.appendChild(timelineContent);
+    timelineContainer.appendChild(timelineItem);
   }
 }
 
+function createStickerElement(note, dateStr) {
+  const sticker = document.createElement('div');
+  sticker.className = 'sticker';
+  sticker.style.webkitAppRegion = 'no-drag';
+  
+  // Apply custom color
+  if (note.color) {
+    const baseColor = note.color;
+    // Create a slightly darker shade for gradient
+    const darkerColor = adjustBrightness(baseColor, -10);
+    sticker.style.background = `linear-gradient(135deg, ${baseColor} 0%, ${darkerColor} 100%)`;
+  }
+  
+  const mood = document.createElement('div');
+  mood.className = 'sticker-mood';
+  mood.textContent = note.mood || '😊';
+  
+  const content = document.createElement('div');
+  content.className = 'sticker-content';
+  content.textContent = note.content || '';
+  
+  sticker.appendChild(mood);
+  sticker.appendChild(content);
+  
+  sticker.addEventListener('click', (e) => {
+    e.stopPropagation();
+    editNote(dateStr, note.id);
+  });
+  
+  return sticker;
+}
+
+// Helper function to adjust color brightness
+function adjustBrightness(color, percent) {
+  const num = parseInt(color.replace('#', ''), 16);
+  const amt = Math.round(2.55 * percent);
+  const R = (num >> 16) + amt;
+  const G = (num >> 8 & 0x00FF) + amt;
+  const B = (num & 0x0000FF) + amt;
+  return '#' + (0x1000000 + (R < 255 ? R < 1 ? 0 : R : 255) * 0x10000 +
+    (G < 255 ? G < 1 ? 0 : G : 255) * 0x100 +
+    (B < 255 ? B < 1 ? 0 : B : 255)).toString(16).slice(1);
+}
+
 // =============== Note Functions ===============
-function openNote(dateStr) {
+function openNote(dateStr, noteId = null) {
+  currentEditingDate = dateStr;
+  currentEditingNoteId = noteId;
+  
   const noteTitle = document.getElementById('noteTitle');
   const noteContent = document.getElementById('noteContent');
-  if (noteTitle) noteTitle.textContent = dateStr;
+  
+  if (noteTitle) noteTitle.textContent = noteId ? `Edit Sticker - ${dateStr}` : `Add Sticker - ${dateStr}`;
+  
   if (noteContent) {
-    // Load existing note data
-    const existingNote = notes[dateStr];
-    if (existingNote) {
-      if (typeof existingNote === 'object') {
-        noteContent.value = existingNote.content || '';
-        currentMood = existingNote.mood || '😊';
-      } else {
-        // Backwards compatibility: old format was just text
-        noteContent.value = existingNote;
-        currentMood = '😊';
+    if (noteId) {
+      // Editing existing note
+      const dateNotes = notes[dateStr] || [];
+      const note = dateNotes.find(n => n.id === noteId);
+      if (note) {
+        noteContent.value = note.content || '';
+        currentMood = note.mood || '😊';
+        currentColor = note.color || '#fff9c4';
       }
     } else {
+      // Creating new note
       noteContent.value = '';
       currentMood = '😊';
+      currentColor = '#fff9c4';
     }
-    noteContent.dataset.date = dateStr;
     noteContent.focus();
   }
   
-  // Update mood buttons display
+  // Update mood and color buttons display
   updateMoodDisplay();
+  updateColorDisplay();
   
   const modal = document.getElementById('noteModal');
   if (modal) modal.classList.add('active');
+}
+
+function editNote(dateStr, noteId) {
+  openNote(dateStr, noteId);
 }
 
 function selectMood(mood) {
   console.log('Mood selected:', mood);
   currentMood = mood;
   updateMoodDisplay();
+}
+
+function selectColor(color) {
+  console.log('Color selected:', color);
+  currentColor = color;
+  updateColorDisplay();
 }
 
 function updateMoodDisplay() {
@@ -309,6 +435,18 @@ function updateMoodDisplay() {
   if (selectedMoodSpan) selectedMoodSpan.textContent = currentMood;
 }
 
+function updateColorDisplay() {
+  // Update selected color visual
+  const colorBtns = document.querySelectorAll('.color-btn');
+  colorBtns.forEach(btn => {
+    if (btn.dataset.color === currentColor) {
+      btn.classList.add('active');
+    } else {
+      btn.classList.remove('active');
+    }
+  });
+}
+
 function closeNote() {
   console.log('closeNote() called');
   const modal = document.getElementById('noteModal');
@@ -318,37 +456,168 @@ function closeNote() {
   const noteContent = document.getElementById('noteContent');
   if (noteContent) {
     noteContent.value = '';
-    delete noteContent.dataset.date;
   }
+  currentEditingDate = null;
+  currentEditingNoteId = null;
 }
 
 function saveNote() {
   const noteContent = document.getElementById('noteContent');
-  if (!noteContent) return;
+  if (!noteContent || !currentEditingDate) return;
   
-  const dateStr = noteContent.dataset.date;
   const content = noteContent.value.trim();
   
-  if (content) {
-    notes[dateStr] = content;
+  if (!content) {
+    alert('Please write something!');
+    return;
+  }
+  
+  // Initialize notes array for this date if needed
+  if (!notes[currentEditingDate]) {
+    notes[currentEditingDate] = [];
+  } else if (!Array.isArray(notes[currentEditingDate])) {
+    // Migrate old format
+    notes[currentEditingDate] = [];
+  }
+  
+  if (currentEditingNoteId) {
+    // Update existing note
+    const noteIndex = notes[currentEditingDate].findIndex(n => n.id === currentEditingNoteId);
+    if (noteIndex !== -1) {
+      notes[currentEditingDate][noteIndex] = {
+        id: currentEditingNoteId,
+        content: content,
+        mood: currentMood,
+        color: currentColor
+      };
+    }
   } else {
-    delete notes[dateStr];
+    // Create new note
+    const newNote = {
+      id: Date.now().toString(),
+      content: content,
+      mood: currentMood,
+      color: currentColor
+    };
+    notes[currentEditingDate].push(newNote);
   }
   
   saveNotes();
-  renderCalendar();
+  renderTimeline();
   closeNote();
 }
 
 function deleteNote() {
-  const noteContent = document.getElementById('noteContent');
-  if (!noteContent) return;
+  if (!currentEditingDate) return;
   
-  const dateStr = noteContent.dataset.date;
-  delete notes[dateStr];
+  if (currentEditingNoteId) {
+    // Delete specific note
+    if (notes[currentEditingDate] && Array.isArray(notes[currentEditingDate])) {
+      notes[currentEditingDate] = notes[currentEditingDate].filter(n => n.id !== currentEditingNoteId);
+      if (notes[currentEditingDate].length === 0) {
+        delete notes[currentEditingDate];
+      }
+    }
+  } else {
+    // Delete all notes for this date (shouldn't happen in new flow)
+    delete notes[currentEditingDate];
+  }
+  
   saveNotes();
-  renderCalendar();
+  renderTimeline();
   closeNote();
+}
+
+// =============== Export Functions ===============
+function exportNotes() {
+  if (Object.keys(notes).length === 0) {
+    alert('No notes to export!');
+    return;
+  }
+  
+  // Sort dates in descending order (newest first)
+  const sortedDates = Object.keys(notes).sort((a, b) => b.localeCompare(a));
+  
+  let content = '====================================\n';
+  content += '       STICKER NOTES EXPORT\n';
+  content += '====================================\n';
+  content += `Export Date: ${new Date().toLocaleString()}\n`;
+  content += `Total Days: ${sortedDates.length}\n`;
+  content += `Total Stickers: ${Object.values(notes).reduce((sum, arr) => sum + (Array.isArray(arr) ? arr.length : 1), 0)}\n`;
+  content += '====================================\n\n';
+  
+  // Group by month
+  const monthGroups = {};
+  sortedDates.forEach(dateStr => {
+    const [year, month] = dateStr.split('-');
+    const monthKey = `${year}-${month}`;
+    if (!monthGroups[monthKey]) {
+      monthGroups[monthKey] = [];
+    }
+    monthGroups[monthKey].push(dateStr);
+  });
+  
+  // Export by month
+  Object.keys(monthGroups).sort((a, b) => b.localeCompare(a)).forEach(monthKey => {
+    const [year, month] = monthKey.split('-');
+    const monthName = monthNames[parseInt(month) - 1];
+    
+    content += `\n╔════════════════════════════════════╗\n`;
+    content += `║     ${monthName} ${year}                    ║\n`;
+    content += `╚════════════════════════════════════╝\n\n`;
+    
+    monthGroups[monthKey].forEach(dateStr => {
+      const dateObj = new Date(dateStr + 'T00:00:00');
+      const dayOfWeek = dayNames[dateObj.getDay()];
+      const dateNotes = notes[dateStr];
+      
+      content += `📅 ${dateStr} (${dayOfWeek})\n`;
+      content += `${'─'.repeat(40)}\n`;
+      
+      if (Array.isArray(dateNotes)) {
+        dateNotes.forEach((note, index) => {
+          content += `\n  Sticker #${index + 1}\n`;
+          content += `  Mood: ${note.mood || '😊'}\n`;
+          content += `  Content:\n`;
+          const lines = (note.content || '').split('\n');
+          lines.forEach(line => {
+            content += `    ${line}\n`;
+          });
+          if (index < dateNotes.length - 1) {
+            content += `\n  ${'-'.repeat(36)}\n`;
+          }
+        });
+      } else if (dateNotes.content) {
+        // Old format support
+        content += `\n  Mood: ${dateNotes.mood || '😊'}\n`;
+        content += `  Content:\n`;
+        const lines = dateNotes.content.split('\n');
+        lines.forEach(line => {
+          content += `    ${line}\n`;
+        });
+      }
+      
+      content += `\n${'═'.repeat(40)}\n\n`;
+    });
+  });
+  
+  content += '\n====================================\n';
+  content += '         END OF EXPORT\n';
+  content += '====================================\n';
+  
+  // Create download
+  const blob = new Blob([content], { type: 'text/plain;charset=utf-8' });
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement('a');
+  const timestamp = new Date().toISOString().slice(0, 10).replace(/-/g, '');
+  a.href = url;
+  a.download = `sticker-notes-${timestamp}.txt`;
+  document.body.appendChild(a);
+  a.click();
+  document.body.removeChild(a);
+  URL.revokeObjectURL(url);
+  
+  console.log('Notes exported successfully');
 }
 
 // =============== Local Storage ===============
@@ -368,48 +637,9 @@ function loadNotes() {
   }
 }
 
-// =============== Mouse Drag ===============
-let isDragging = false;
-let dragStartX = 0;
-let dragStartY = 0;
-let windowStartX = 0;
-let windowStartY = 0;
-
-document.addEventListener('mousedown', (e) => {
-  // Don't drag if modals are open
-  const calendarModal = document.getElementById('calendarModal');
-  const noteModal = document.getElementById('noteModal');
-  
-  if ((calendarModal && calendarModal.classList.contains('active')) ||
-      (noteModal && noteModal.classList.contains('active'))) {
-    return;
-  }
-  
-  isDragging = true;
-  dragStartX = e.clientX;
-  dragStartY = e.clientY;
-  
-  ipcRenderer.invoke('get-window-position').then(([x, y]) => {
-    windowStartX = x;
-    windowStartY = y;
-  });
-});
-
-document.addEventListener('mousemove', (e) => {
-  if (!isDragging) return;
-  
-  const deltaX = e.clientX - dragStartX;
-  const deltaY = e.clientY - dragStartY;
-  
-  ipcRenderer.send('move-window', {
-    x: windowStartX + deltaX,
-    y: windowStartY + deltaY
-  });
-});
-
-document.addEventListener('mouseup', () => {
-  isDragging = false;
-});
+// =============== Window Drag (Using native -webkit-app-region) ===============
+// Note: Dragging is handled by CSS -webkit-app-region: drag on body element
+// Elements with -webkit-app-region: no-drag won't trigger window dragging
 
 // Initialize when DOM is ready
 if (document.readyState === 'loading') {

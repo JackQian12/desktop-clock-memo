@@ -1,27 +1,51 @@
 const { app, BrowserWindow, ipcMain } = require('electron');
 
+let mainWindow;
+
 function createWindow() {
-  const win = new BrowserWindow({
-    width: 453,
-    height: 537,
+  mainWindow = new BrowserWindow({
+    width: 638,
+    height: 202,
     webPreferences: {
       nodeIntegration: true,
       contextIsolation: false
     },
-    frame: false, // No frame
-    transparent: true, // Transparent
-    alwaysOnTop: true // Always on top
+    frame: false,
+    transparent: true,
+    alwaysOnTop: true,
+    resizable: false,
+    backgroundColor: '#00000000'
   });
 
-  win.loadFile('index.html');
+  mainWindow.loadFile('index.html');
 
-  // Handle window dragging
-  ipcMain.handle('get-window-position', () => {
-    return win.getPosition();
-  });
-
-  ipcMain.on('move-window', (event, { x, y }) => {
-    win.setPosition(x, y);
+  // Handle window resize for calendar
+  ipcMain.on('resize-window', (event, { width, height, animate = true }) => {
+    if (mainWindow) {
+      const currentBounds = mainWindow.getBounds();
+      const [x, y] = mainWindow.getPosition();
+      
+      // Center the window expansion/contraction
+      const newX = Math.round(x - (width - currentBounds.width) / 2);
+      const newY = Math.round(y - (height - currentBounds.height) / 2);
+      
+      if (animate) {
+        // Smooth animation using setBounds with animate flag
+        mainWindow.setBounds({
+          x: newX,
+          y: newY,
+          width: width,
+          height: height
+        }, true);
+      } else {
+        mainWindow.setBounds({
+          x: newX,
+          y: newY,
+          width: width,
+          height: height
+        });
+      }
+    }
   });
 }
 
