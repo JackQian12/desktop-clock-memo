@@ -4,12 +4,15 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>Art Clock</title>
-  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=Poppins:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Press+Start+2P&display=swap" rel="stylesheet">
   <style>
     * {
       margin: 0;
       padding: 0;
       box-sizing: border-box;
+      image-rendering: pixelated;
+      image-rendering: -moz-crisp-edges;
+      image-rendering: crisp-edges;
     }
 
     body {
@@ -19,7 +22,7 @@
       justify-content: center;
       align-items: center;
       background: transparent;
-      font-family: 'Inter', 'Poppins', -apple-system, BlinkMacSystemFont, sans-serif;
+      font-family: 'Press Start 2P', 'Courier New', monospace;
       user-select: none;
       -webkit-app-region: drag;
       overflow: hidden;
@@ -36,18 +39,18 @@
       flex-direction: column;
       justify-content: center;
       align-items: center;
-      background: rgba(20, 20, 40, 0.85);
-      border-radius: 24px;
-      backdrop-filter: blur(20px);
+      background: #2d1b69;
+      border-radius: 0;
+      backdrop-filter: none;
       box-shadow: 
-        0 8px 32px rgba(0, 0, 0, 0.4),
-        inset 0 1px 0 rgba(255, 255, 255, 0.1),
-        0 0 50px rgba(100, 200, 255, 0.15);
-      border: 1px solid rgba(255, 255, 255, 0.1);
+        8px 8px 0 rgba(0, 0, 0, 0.3),
+        inset -4px -4px 0 rgba(0, 0, 0, 0.2),
+        inset 4px 4px 0 rgba(255, 255, 255, 0.1);
+      border: 4px solid #1a0f3d;
       padding: 0;
       overflow: hidden;
       pointer-events: none;
-      transition: all 0.3s ease;
+      transition: none;
     }
 
     .clock-container > * {
@@ -71,9 +74,9 @@
       position: relative;
       width: 70px;
       height: 100px;
-      font-size: 80px;
-      font-weight: 600;
-      font-family: 'Poppins', monospace;
+      font-size: 48px;
+      font-weight: 400;
+      font-family: 'Press Start 2P', monospace;
       display: inline-block;
     }
 
@@ -102,12 +105,13 @@
       display: flex;
       align-items: center;
       justify-content: center;
-      background: linear-gradient(180deg, #2d3748 0%, #1a202c 50%, #2d3748 100%);
-      border-radius: 8px;
+      background: #4a2c8a;
+      border-radius: 0;
       box-shadow: 
-        0 2px 10px rgba(0, 0, 0, 0.5),
-        inset 0 1px 0 rgba(255, 255, 255, 0.1);
-      border: 1px solid rgba(255, 255, 255, 0.1);
+        4px 4px 0 rgba(0, 0, 0, 0.4),
+        inset -2px -2px 0 rgba(0, 0, 0, 0.3),
+        inset 2px 2px 0 rgba(255, 255, 255, 0.2);
+      border: 3px solid #6b46c1;
     }
 
     .flip-card-face::before {
@@ -122,27 +126,28 @@
     }
 
     .flip-card-front {
-      color: #fff;
-      text-shadow: 0 2px 4px rgba(0, 0, 0, 0.5);
+      color: #ffd93d;
+      text-shadow: 3px 3px 0 rgba(0, 0, 0, 0.5);
     }
 
     .flip-card-back {
-      color: #fff;
-      text-shadow: 0 2px 4px rgba(0, 0, 0, 0.5);
+      color: #ffd93d;
+      text-shadow: 3px 3px 0 rgba(0, 0, 0, 0.5);
       transform: rotateX(180deg);
     }
 
     .flip-separator {
-      font-size: 80px;
-      font-weight: 300;
-      color: rgba(255, 255, 255, 0.6);
+      font-size: 48px;
+      font-weight: 400;
+      color: #ff6b9d;
       margin: 0 4px;
-      animation: blink 2s ease-in-out infinite;
+      animation: blink 2s steps(2, end) infinite;
+      text-shadow: 2px 2px 0 rgba(0, 0, 0, 0.5);
     }
 
     @keyframes blink {
-      0%, 49%, 100% { opacity: 1; }
-      50%, 99% { opacity: 0.3; }
+      0%, 49% { opacity: 1; }
+      50%, 100% { opacity: 0; }
     }
 
     @keyframes glow {
@@ -151,23 +156,25 @@
     }
 
     .date-display {
-      font-size: 12px;
+      font-size: 8px;
       letter-spacing: 1px;
-      color: rgba(255, 255, 255, 0.5);
+      color: #c2f0ff;
       text-transform: uppercase;
       font-weight: 400;
-      transition: all 0.3s ease;
+      transition: none;
       padding: 8px 12px;
-      border-radius: 6px;
+      border-radius: 0;
       margin-top: 12px;
       margin-bottom: 2px;
       -webkit-app-region: no-drag;
       cursor: pointer;
+      text-shadow: 2px 2px 0 rgba(0, 0, 0, 0.5);
     }
 
     .date-display:hover {
-      color: rgba(255, 255, 255, 0.8);
-      box-shadow: 0 0 15px rgba(102, 126, 234, 0.4);
+      color: #ffd93d;
+      box-shadow: none;
+      background: rgba(255, 107, 157, 0.2);
     }
 
     .decorative-line {
@@ -179,12 +186,13 @@
     }
 
     .day-display {
-      font-size: 12px;
+      font-size: 8px;
       letter-spacing: 0.5px;
-      color: rgba(255, 255, 255, 0.4);
+      color: #a78bfa;
       text-transform: uppercase;
-      font-weight: 300;
+      font-weight: 400;
       margin-top: 2px;
+      text-shadow: 2px 2px 0 rgba(0, 0, 0, 0.5);
     }
 
     /* Modal styles */
@@ -211,24 +219,25 @@
     }
 
     .modal-content {
-      background: rgba(20, 20, 40, 0.95);
-      border-radius: 20px;
-      box-shadow: 0 10px 50px rgba(0, 0, 0, 0.5),
-                  inset 0 1px 0 rgba(255, 255, 255, 0.1);
-      border: 1px solid rgba(255, 255, 255, 0.15);
-      backdrop-filter: blur(20px);
+      background: #2d1b69;
+      border-radius: 0;
+      box-shadow: 8px 8px 0 rgba(0, 0, 0, 0.5),
+                  inset -4px -4px 0 rgba(0, 0, 0, 0.3),
+                  inset 4px 4px 0 rgba(255, 255, 255, 0.1);
+      border: 4px solid #1a0f3d;
+      backdrop-filter: none;
       padding: 0;
-      animation: slideUp 0.5s cubic-bezier(0.4, 0.0, 0.2, 1);
+      animation: slideUp 0.3s steps(10, end);
     }
 
     @keyframes slideUp {
       from {
         opacity: 0;
-        transform: translateY(20px) scale(0.95);
+        transform: translateY(20px);
       }
       to {
         opacity: 1;
-        transform: translateY(0) scale(1);
+        transform: translateY(0);
       }
     }
         transform: translateY(0);
@@ -241,20 +250,22 @@
       justify-content: space-between;
       align-items: center;
       padding: 16px 20px;
-      border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+      border-bottom: 4px solid #1a0f3d;
       position: relative;
       gap: 16px;
       min-height: 56px;
+      background: #4a2c8a;
     }
 
     .modal-header h2 {
-      font-size: 16px;
-      color: rgba(255, 255, 255, 0.9);
+      font-size: 10px;
+      color: #ffd93d;
       flex: 1;
       text-align: center;
-      font-weight: 500;
-      letter-spacing: 0.5px;
+      font-weight: 400;
+      letter-spacing: 1px;
       margin: 0;
+      text-shadow: 2px 2px 0 rgba(0, 0, 0, 0.5);
     }
 
     .header-left {
@@ -272,64 +283,70 @@
     }
 
     .nav-btn {
-      background: rgba(255, 255, 255, 0.05);
-      border: 1px solid rgba(255, 255, 255, 0.1);
-      color: rgba(255, 255, 255, 0.7);
-      width: 26px;
-      height: 26px;
-      border-radius: 6px;
-      font-size: 13px;
+      background: #6b46c1;
+      border: 3px solid #8b5cf6;
+      color: #ffd93d;
+      width: 32px;
+      height: 32px;
+      border-radius: 0;
+      font-size: 10px;
       cursor: pointer;
-      transition: all 0.2s;
+      transition: none;
       -webkit-app-region: no-drag;
       display: flex;
       align-items: center;
       justify-content: center;
       padding: 0;
       flex-shrink: 0;
+      box-shadow: 3px 3px 0 rgba(0, 0, 0, 0.3);
+      text-shadow: 1px 1px 0 rgba(0, 0, 0, 0.5);
     }
 
     .nav-btn:hover {
-      background: rgba(102, 126, 234, 0.2);
-      border-color: rgba(102, 126, 234, 0.4);
-      color: rgba(255, 255, 255, 0.95);
-      transform: scale(1.08);
+      background: #8b5cf6;
+      border-color: #a78bfa;
+      color: #fff;
+      transform: translate(2px, 2px);
+      box-shadow: 1px 1px 0 rgba(0, 0, 0, 0.3);
     }
 
     .export-btn {
-      background: rgba(56, 239, 125, 0.1);
-      border: 1px solid rgba(56, 239, 125, 0.2);
-      color: #38ef7d;
-      width: 26px;
-      height: 26px;
-      border-radius: 6px;
-      font-size: 13px;
+      background: #10b981;
+      border: 3px solid #34d399;
+      color: #fff;
+      width: 32px;
+      height: 32px;
+      border-radius: 0;
+      font-size: 10px;
       cursor: pointer;
-      transition: all 0.2s;
+      transition: none;
       -webkit-app-region: no-drag;
       display: flex;
       align-items: center;
       justify-content: center;
       padding: 0;
       flex-shrink: 0;
+      box-shadow: 3px 3px 0 rgba(0, 0, 0, 0.3);
+      text-shadow: 1px 1px 0 rgba(0, 0, 0, 0.5);
     }
 
     .export-btn:hover {
-      background: rgba(56, 239, 125, 0.2);
-      border-color: rgba(56, 239, 125, 0.4);
-      transform: scale(1.08);
+      background: #34d399;
+      border-color: #6ee7b7;
+      transform: translate(2px, 2px);
+      box-shadow: 1px 1px 0 rgba(0, 0, 0, 0.3);
     }
 
     .close-btn {
-      background: rgba(255, 59, 48, 0.1);
-      border: 1px solid rgba(255, 59, 48, 0.2);
-      color: rgba(255, 59, 48, 0.8);
-      width: 26px;
-      height: 26px;
-      border-radius: 6px;
-      font-size: 16px;
+      background: #ef4444;
+      border: 3px solid #f87171;
+      color: #fff;
+      width: 32px;
+      height: 32px;
+      border-radius: 0;
+      font-size: 12px;
       cursor: pointer;
-      transition: all 0.2s;
+      transition: none;
       -webkit-app-region: no-drag;
       display: flex;
       align-items: center;
@@ -337,13 +354,15 @@
       padding: 0;
       line-height: 1;
       flex-shrink: 0;
+      box-shadow: 3px 3px 0 rgba(0, 0, 0, 0.3);
+      text-shadow: 1px 1px 0 rgba(0, 0, 0, 0.5);
     }
 
     .close-btn:hover {
-      background: rgba(255, 59, 48, 0.2);
-      border-color: rgba(255, 59, 48, 0.4);
-      color: rgba(255, 59, 48, 1);
-      transform: scale(1.08);
+      background: #f87171;
+      border-color: #fca5a5;
+      transform: translate(2px, 2px);
+      box-shadow: 1px 1px 0 rgba(0, 0, 0, 0.3);
     }
 
     /* 时间轴样式 */
@@ -360,17 +379,18 @@
     }
 
     .timeline-container::-webkit-scrollbar {
-      width: 8px;
+      width: 12px;
     }
 
     .timeline-container::-webkit-scrollbar-track {
-      background: rgba(255, 255, 255, 0.05);
-      border-radius: 4px;
+      background: #1a0f3d;
+      border-radius: 0;
     }
 
     .timeline-container::-webkit-scrollbar-thumb {
-      background: rgba(102, 126, 234, 0.5);
-      border-radius: 4px;
+      background: #6b46c1;
+      border-radius: 0;
+      border: 2px solid #8b5cf6;
     }
 
     .timeline-item {
@@ -383,7 +403,7 @@
     @keyframes slideIn {
       from {
         opacity: 0;
-        transform: translateX(-20px);
+        transform: translateX(-10px);
       }
       to {
         opacity: 1;
@@ -402,59 +422,62 @@
     .timeline-date::after {
       content: '';
       position: absolute;
-      right: -4px;
+      right: -6px;
       top: 8px;
-      width: 8px;
-      height: 8px;
-      background: linear-gradient(135deg, #667eea, #764ba2);
-      border-radius: 50%;
-      box-shadow: 0 0 10px rgba(102, 126, 234, 0.6);
+      width: 12px;
+      height: 12px;
+      background: #ff6b9d;
+      border-radius: 0;
+      box-shadow: 3px 3px 0 rgba(0, 0, 0, 0.3);
+      border: 2px solid #ffd93d;
     }
 
     .timeline-date.today::after {
-      width: 12px;
-      height: 12px;
-      right: -6px;
+      width: 16px;
+      height: 16px;
+      right: -8px;
       top: 6px;
-      animation: pulse 2s ease-in-out infinite;
+      animation: pulse 1s steps(2, end) infinite;
     }
 
     @keyframes pulse {
       0%, 100% {
-        box-shadow: 0 0 10px rgba(102, 126, 234, 0.6);
+        box-shadow: 3px 3px 0 rgba(0, 0, 0, 0.3);
       }
       50% {
-        box-shadow: 0 0 20px rgba(102, 126, 234, 1);
+        box-shadow: 3px 3px 0 rgba(0, 0, 0, 0.3), 0 0 0 4px #ffd93d;
       }
     }
 
     .date-text {
-      color: rgba(255, 255, 255, 0.7);
-      font-size: 14px;
-      font-weight: 500;
+      color: #c2f0ff;
+      font-size: 8px;
+      font-weight: 400;
       margin-bottom: 2px;
+      text-shadow: 1px 1px 0 rgba(0, 0, 0, 0.5);
     }
 
     .date-day {
-      color: rgba(255, 255, 255, 0.4);
-      font-size: 11px;
+      color: #a78bfa;
+      font-size: 7px;
       text-transform: uppercase;
+      text-shadow: 1px 1px 0 rgba(0, 0, 0, 0.5);
     }
 
     .date-text.today {
-      color: #667eea;
-      font-weight: 600;
+      color: #ffd93d;
+      font-weight: 400;
     }
 
     .timeline-line {
-      width: 2px;
-      background: linear-gradient(to bottom, 
-        rgba(102, 126, 234, 0.3), 
-        rgba(118, 75, 162, 0.3));
+      width: 4px;
+      background: #6b46c1;
       position: absolute;
       left: 116px;
       top: 0;
       bottom: -20px;
+      border-left: 2px solid #8b5cf6;
+      border-right: 2px solid #4a2c8a;
     }
 
     .timeline-content {
@@ -467,37 +490,38 @@
     }
 
     .sticker {
-      background: linear-gradient(135deg, #fff9c4 0%, #fff59d 100%);
-      border-radius: 8px;
+      background: #ffd93d;
+      border-radius: 0;
       padding: 12px;
       min-width: 150px;
       max-width: 200px;
-      box-shadow: 0 4px 12px rgba(0, 0, 0, 0.3);
+      box-shadow: 4px 4px 0 rgba(0, 0, 0, 0.3);
       cursor: pointer;
-      transition: all 0.3s;
+      transition: none;
       position: relative;
-      transform: rotate(-1deg);
+      transform: none;
       -webkit-app-region: no-drag;
+      border: 3px solid #000;
     }
 
     .sticker:nth-child(2n) {
-      transform: rotate(1deg);
-      background: linear-gradient(135deg, #f8bbd0 0%, #f48fb1 100%);
+      transform: none;
+      background: #ff6b9d;
     }
 
     .sticker:nth-child(3n) {
-      transform: rotate(-2deg);
-      background: linear-gradient(135deg, #b2dfdb 0%, #80cbc4 100%);
+      transform: none;
+      background: #4ade80;
     }
 
     .sticker:nth-child(4n) {
-      transform: rotate(2deg);
-      background: linear-gradient(135deg, #d1c4e9 0%, #b39ddb 100%);
+      transform: none;
+      background: #60a5fa;
     }
 
     .sticker:hover {
-      transform: rotate(0deg) scale(1.05);
-      box-shadow: 0 6px 20px rgba(0, 0, 0, 0.4);
+      transform: translate(2px, 2px);
+      box-shadow: 2px 2px 0 rgba(0, 0, 0, 0.3);
       z-index: 10;
     }
 
@@ -507,19 +531,20 @@
     }
 
     .sticker-content {
-      color: #333;
-      font-size: 12px;
-      line-height: 1.4;
+      color: #000;
+      font-size: 8px;
+      line-height: 1.6;
       word-wrap: break-word;
       max-height: 80px;
       overflow: hidden;
       text-overflow: ellipsis;
+      text-shadow: none;
     }
 
     .add-sticker-btn {
-      background: rgba(102, 126, 234, 0.2);
-      border: 2px dashed rgba(102, 126, 234, 0.5);
-      border-radius: 8px;
+      background: #6b46c1;
+      border: 3px dashed #8b5cf6;
+      border-radius: 0;
       padding: 12px;
       min-width: 80px;
       height: 80px;
@@ -527,17 +552,19 @@
       align-items: center;
       justify-content: center;
       cursor: pointer;
-      transition: all 0.3s;
-      color: rgba(255, 255, 255, 0.5);
+      transition: none;
+      color: #ffd93d;
       font-size: 32px;
       -webkit-app-region: no-drag;
+      box-shadow: 4px 4px 0 rgba(0, 0, 0, 0.3);
     }
 
     .add-sticker-btn:hover {
-      background: rgba(102, 126, 234, 0.3);
-      border-color: rgba(102, 126, 234, 0.8);
-      color: rgba(255, 255, 255, 0.8);
-      transform: scale(1.05);
+      background: #8b5cf6;
+      border-color: #a78bfa;
+      color: #fff;
+      transform: translate(2px, 2px);
+      box-shadow: 2px 2px 0 rgba(0, 0, 0, 0.3);
     }
 
     /* Note styles */
@@ -555,37 +582,38 @@
 
     .note-modal .mood-selector,
     .note-modal .color-selector {
-      background: rgba(20, 20, 40, 0.95);
-      backdrop-filter: blur(20px);
+      background: #2d1b69;
+      backdrop-filter: none;
     }
 
     .note-modal #noteContent {
-      background: rgba(20, 20, 40, 0.95);
-      backdrop-filter: blur(20px);
+      background: #2d1b69;
+      backdrop-filter: none;
     }
 
     .note-modal .modal-footer {
-      background: rgba(20, 20, 40, 0.95);
-      border-radius: 0 0 16px 16px;
-      backdrop-filter: blur(20px);
+      background: #2d1b69;
+      border-radius: 0;
+      backdrop-filter: none;
     }
 
     .mood-selector {
       padding: 10px 15px;
-      border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+      border-bottom: 4px solid #1a0f3d;
       max-height: none;
       overflow: visible;
-      border-radius: 16px 16px 0 0;
+      border-radius: 0;
     }
 
     .mood-selector label {
       display: block;
-      color: rgba(255, 255, 255, 0.7);
-      font-size: 10px;
-      font-weight: 600;
+      color: #ffd93d;
+      font-size: 8px;
+      font-weight: 400;
       text-transform: uppercase;
       margin-bottom: 6px;
-      letter-spacing: 0.5px;
+      letter-spacing: 1px;
+      text-shadow: 1px 1px 0 rgba(0, 0, 0, 0.5);
     }
 
     .mood-buttons {
@@ -602,70 +630,75 @@
       padding: 2px;
       font-size: 10px;
       cursor: pointer;
-      transition: all 0.2s;
+      transition: none;
       -webkit-app-region: no-drag;
+      filter: grayscale(50%);
     }
 
     .mood-btn:hover {
-      transform: scale(1.3);
+      transform: scale(1.5);
+      filter: grayscale(0%);
     }
 
     .mood-btn.active {
-      filter: drop-shadow(0 0 8px rgba(102, 126, 234, 0.8));
+      filter: none;
+      transform: scale(1.3);
     }
 
     .selected-mood {
-      font-size: 10px;
-      color: rgba(255, 255, 255, 0.4);
+      font-size: 7px;
+      color: #a78bfa;
       text-align: center;
+      text-shadow: 1px 1px 0 rgba(0, 0, 0, 0.5);
     }
 
     .selected-mood span {
-      font-size: 11px;
+      font-size: 8px;
       margin-left: 4px;
     }
 
     #noteContent {
       margin: 10px 15px;
       padding: 10px;
-      background: rgba(100, 150, 200, 0.1);
-      border: 1px solid rgba(255, 255, 255, 0.1);
-      border-radius: 8px;
-      color: rgba(255, 255, 255, 0.9);
-      font-family: 'Inter', sans-serif;
-      font-size: 13px;
+      background: #4a2c8a;
+      border: 3px solid #6b46c1;
+      border-radius: 0;
+      color: #fff;
+      font-family: 'Press Start 2P', monospace;
+      font-size: 8px;
       resize: none;
       outline: none;
       height: 120px;
-      transition: all 0.3s;
+      transition: none;
       overflow-y: auto;
       overflow-x: hidden;
+      line-height: 1.6;
     }
 
     #noteContent::-webkit-scrollbar {
-      width: 6px;
+      width: 8px;
     }
 
     #noteContent::-webkit-scrollbar-track {
-      background: rgba(100, 150, 200, 0.05);
-      border-radius: 3px;
+      background: #1a0f3d;
+      border-radius: 0;
     }
 
     #noteContent::-webkit-scrollbar-thumb {
-      background: linear-gradient(180deg, #667eea, #764ba2);
-      border-radius: 3px;
-      transition: all 0.2s;
+      background: #6b46c1;
+      border-radius: 0;
+      transition: none;
     }
 
     #noteContent::-webkit-scrollbar-thumb:hover {
-      background: linear-gradient(180deg, #764ba2, #f093fb);
-      box-shadow: 0 0 10px rgba(102, 126, 234, 0.4);
+      background: #8b5cf6;
+      box-shadow: none;
     }
 
     #noteContent:focus {
-      background: rgba(100, 150, 200, 0.2);
-      border-color: rgba(102, 126, 234, 0.5);
-      box-shadow: 0 0 15px rgba(102, 126, 234, 0.2);
+      background: #6b46c1;
+      border-color: #8b5cf6;
+      box-shadow: 4px 4px 0 rgba(0, 0, 0, 0.3);
     }
 
     #noteContent::placeholder {
@@ -676,45 +709,55 @@
       display: flex;
       gap: 8px;
       padding: 10px 15px;
-      border-top: 1px solid rgba(255, 255, 255, 0.1);
+      border-top: 4px solid #1a0f3d;
     }
 
     .btn-primary,
     .btn-secondary {
       flex: 1;
-      padding: 8px 12px;
+      padding: 10px 12px;
       border: none;
-      border-radius: 6px;
-      font-size: 12px;
-      font-weight: 500;
+      border-radius: 0;
+      font-size: 8px;
+      font-weight: 400;
       cursor: pointer;
-      transition: all 0.3s;
+      transition: none;
       -webkit-app-region: no-drag;
+      font-family: 'Press Start 2P', monospace;
+      box-shadow: 3px 3px 0 rgba(0, 0, 0, 0.3);
+      border: 3px solid;
     }
 
     .btn-primary {
-      background: linear-gradient(135deg, #667eea, #764ba2);
-      color: white;
+      background: #6b46c1;
+      border-color: #8b5cf6;
+      color: #ffd93d;
+      text-shadow: 1px 1px 0 rgba(0, 0, 0, 0.5);
     }
 
     .btn-primary:hover {
-      box-shadow: 0 0 20px rgba(102, 126, 234, 0.5);
-      transform: translateY(-2px);
+      background: #8b5cf6;
+      border-color: #a78bfa;
+      box-shadow: 1px 1px 0 rgba(0, 0, 0, 0.3);
+      transform: translate(2px, 2px);
     }
 
     .btn-secondary {
-      background: rgba(255, 100, 100, 0.2);
-      color: rgba(255, 150, 150, 0.8);
-      border: 1px solid rgba(255, 100, 100, 0.3);
+      background: #ef4444;
+      border-color: #f87171;
+      color: #fff;
+      text-shadow: 1px 1px 0 rgba(0, 0, 0, 0.5);
     }
 
     .btn-secondary:hover {
-      background: rgba(255, 100, 100, 0.3);
-      box-shadow: 0 0 15px rgba(255, 100, 100, 0.3);
+      background: #f87171;
+      border-color: #fca5a5;
+      box-shadow: 1px 1px 0 rgba(0, 0, 0, 0.3);
+      transform: translate(2px, 2px);
     }
 
     .clock-container:active {
-      background: rgba(20, 20, 40, 0.8);
+      background: #4a2c8a;
     }
 
     /* Mood Selector */
@@ -777,16 +820,17 @@
     /* Color Selector */
     .color-selector {
       padding: 15px 20px;
-      border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+      border-bottom: 4px solid #1a0f3d;
     }
 
     .color-selector label {
       display: block;
-      color: rgba(255, 255, 255, 0.6);
-      font-size: 13px;
+      color: #ffd93d;
+      font-size: 8px;
       margin-bottom: 8px;
       text-transform: uppercase;
-      letter-spacing: 0.5px;
+      letter-spacing: 1px;
+      text-shadow: 1px 1px 0 rgba(0, 0, 0, 0.5);
     }
 
     .color-buttons {
@@ -798,23 +842,25 @@
     .color-btn {
       width: 40px;
       height: 40px;
-      border-radius: 8px;
-      border: 2px solid rgba(255, 255, 255, 0.2);
+      border-radius: 0;
+      border: 3px solid #000;
       cursor: pointer;
-      transition: all 0.3s;
+      transition: none;
       -webkit-app-region: no-drag;
       position: relative;
+      box-shadow: 3px 3px 0 rgba(0, 0, 0, 0.3);
     }
 
     .color-btn:hover {
-      transform: scale(1.1);
-      border-color: rgba(255, 255, 255, 0.6);
+      transform: translate(2px, 2px);
+      border-color: #fff;
+      box-shadow: 1px 1px 0 rgba(0, 0, 0, 0.3);
     }
 
     .color-btn.active {
       border-color: #fff;
-      border-width: 3px;
-      box-shadow: 0 0 15px rgba(255, 255, 255, 0.5);
+      border-width: 4px;
+      box-shadow: 3px 3px 0 rgba(0, 0, 0, 0.5), inset 0 0 0 2px #000;
     }
 
     .color-btn.active::after {
@@ -823,9 +869,10 @@
       top: 50%;
       left: 50%;
       transform: translate(-50%, -50%);
-      color: rgba(0, 0, 0, 0.6);
+      color: #000;
       font-size: 20px;
       font-weight: bold;
+      text-shadow: 1px 1px 0 #fff;
     }
   </style>
 </head>
